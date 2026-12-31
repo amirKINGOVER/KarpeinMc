@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="سيرفر ماين كرافت: العب مع اللاعبين، شارك في الفعاليات، واحصل على الدعم.">
+<meta name="theme-color" content="#0f1812">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧱</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<title>سيرفر ماين كرافت</title>
+<style>
+:root{
+  --night:#0f1812;
+  --moss:#1a2a20;
+  --grass:#6cc24a;
+  --gold:#f2b544;
+  --paper:#f3efe4;
+  --dim:#a9b8a9;
+  --line:#2c4032;
+  --r:6px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--night);color:var(--paper);
+  font:500 17px/1.8 Tajawal,"Segoe UI",Tahoma,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+[id]{scroll-margin-top:80px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(1080px,92%);margin-inline:auto}
+
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:20;background:#0f1812f2;border-bottom:1px solid var(--line)}
+.topbar .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:800;font-size:20px;display:flex;align-items:center;gap:10px}
+.brand-block{width:24px;height:24px;background:var(--grass);box-shadow:inset -6px -6px 0 #3f8a2c;display:inline-block}
+.links{display:flex;gap:22px;font-weight:700;color:#c8d6c8}
+.links a:hover{color:#fff}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--paper);border-radius:var(--r);padding:6px 12px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r);padding:12px 22px;font-weight:800;border:2px solid transparent;transition:transform .15s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-gold{background:var(--gold);color:#1d1606;border-color:#8a6418;box-shadow:0 4px 0 #8a6418}
+.btn-gold:hover{background:#ffc35f}
+.btn-line{border-color:var(--line);color:var(--paper);background:transparent}
+.btn-line:hover{border-color:var(--grass)}
+
+/* Hero */
+.hero{position:relative;padding:86px 0 110px;overflow:hidden}
+.hero:after{
+  content:"";position:absolute;inset:auto 0 0 0;height:24px;
+  background:linear-gradient(90deg,#3f8a2c 0 25%,#7a5a3a 25% 50%,#4d3a2a 50% 75%,#6cc24a 75%) 0 0/120px 24px repeat-x;
+}
+.hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.version{display:inline-block;color:var(--gold);border:1px solid #f2b54466;border-radius:var(--r);padding:4px 12px;font-size:15px;font-weight:700}
+h1{font-size:clamp(44px,7vw,80px);line-height:1.05;margin:18px 0 14px;font-weight:800}
+.hero p.lead{color:var(--dim);font-size:19px;max-width:520px;margin:0 0 28px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+
+/* IP card */
+.ip-card{background:var(--moss);border:2px solid var(--line);border-radius:10px;padding:24px;box-shadow:0 12px 0 #0a120d}
+.ip-card h2{margin:0 0 6px;font-size:18px;color:var(--dim)}
+.ip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0b130e;border:1px dashed #3b5a44;border-radius:var(--r);padding:12px 14px;margin:10px 0 14px}
+.ip code{font-family:ui-monospace,Consolas,monospace;font-size:20px;color:#fff;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.copy{background:var(--grass);color:#0f1a10;border:0;border-radius:var(--r);padding:8px 14px;font-weight:800;white-space:nowrap}
+.copy:hover{background:#82d663}
+.ip-card small{color:var(--dim);font-size:14px}
+
+/* Sections */
+section.block{padding:72px 0}
+.block-head{margin-bottom:34px;max-width:620px}
+.block-head h2{font-size:clamp(30px,4vw,42px);margin:0 0 8px;font-weight:800}
+.block-head p{margin:0;color:var(--dim)}
+.rule{height:2px;background:var(--line);border:0;margin:0}
+
+/* Reasons */
+.reasons{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid var(--line)}
+.reason{padding:26px 24px;border-bottom:1px solid var(--line)}
+.reason:nth-child(odd){border-inline-end:1px solid var(--line)}
+.reason h3{margin:0 0 6px;font-size:22px}
+.reason p{margin:0;color:var(--dim)}
+
+/* Ranks */
+.ranks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.rank{background:var(--moss);border:2px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column}
+.rank.featured{border-color:var(--gold)}
+.rank h3{margin:0;font-size:24px}
+.rank .price{font-size:34px;font-weight:800;color:var(--gold);margin:10px 0}
+.rank ul{list-style:none;padding:0;margin:0 0 20px;flex:1;color:var(--dim)}
+.rank li{padding:4px 0}
+.rank li:before{content:"■ ";color:var(--grass);font-size:12px}
+.rank .btn{width:100%}
+.note{color:var(--dim);font-size:14px;margin-top:14px}
+
+/* Steps: a real sequence, so numbered */
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:14px;max-width:680px}
+.steps li{display:flex;gap:16px;align-items:flex-start;background:var(--moss);border-radius:10px;padding:16px 18px}
+.steps .n{flex:none;width:36px;height:36px;border-radius:var(--r);background:var(--grass);color:#0f1a10;display:grid;place-items:center;font-weight:800}
+.steps h3{margin:0;font-size:19px}
+.steps p{margin:2px 0 0;color:var(--dim);font-size:15px}
+
+/* FAQ */
+.faq details{border-bottom:1px solid var(--line);padding:16px 0}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--gold);font-weight:800}
+.faq details[open] summary:after{content:"−"}
+.faq p{color:var(--dim);margin:10px 0 0}
+
+/* Footer */
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--dim);font-size:15px}
+.foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#1f3024;border:2px solid var(--grass);color:var(--paper);padding:10px 18px;border-radius:var(--r);transition:opacity .2s,transform .2s;z-index:30;font-weight:700;max-width:calc(100% - 40px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Responsive */
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr}
+  .ranks{grid-template-columns:1fr}
+  .reasons{grid-template-columns:1fr}
+  .reason:nth-child(odd){border-inline-end:0}
+}
+@media (max-width:640px){
+  .links{display:none;position:absolute;top:68px;inset-inline:0;background:#0f1812;flex-direction:column;padding:18px 4%;border-bottom:1px solid var(--line);gap:16px}
+  .links.open{display:flex}
+  .menu-btn{display:block}
+  .topbar .btn-gold{display:none}
+  .ip code{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<a class="sr-only" href="#main">انتقل إلى المحتوى</a>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#home"><span class="brand-block" aria-hidden="true"></span><span data-cfg="name">اسم السيرفر</span></a>
+    <nav class="links" id="links" aria-label="القائمة الرئيسية">
+      <a href="#about">عن السيرفر</a>
+      <a href="#ranks">الرتب</a>
+      <a href="#join">طريقة الانضمام</a>
+      <a href="#faq">الأسئلة الشائعة</a>
+    </nav>
+    <a class="btn btn-gold" data-cfg-href="discord" target="_blank" rel="noopener">ديسكورد</a>
+    <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="links" aria-label="فتح القائمة">☰</button>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="home">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="version" data-cfg="version">الإصدار 1.21</span>
+      <h1 data-cfg="name">اسم السيرفر</h1>
+      <p class="lead" data-cfg="tagline">سيرفر ماين كرافت للعب الجماعي، بناء المشاريع، والفعاليات الأسبوعية.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold" data-cfg-href="discord" target="_blank" rel="noopener">انضم إلى ديسكورد</a>
+        <a class="btn btn-line" href="#ranks">تصفح الرتب</a>
+      </div>
+    </div>
+
+    <div class="ip-card" aria-labelledby="ip-title">
+      <h2 id="ip-title">عنوان السيرفر</h2>
+      <div class="ip">
+        <code data-cfg="ip">Karpeinmc.aternos.me:53235</code>
+        <button class="copy" id="copy-ip" type="button">نسخ</button>
+      </div>
+      <small>افتح ماين كرافت، اختر "إضافة سيرفر"، والصق العنوان.</small>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap" id="about">
+  <div class="block-head">
+    <h2>لماذا تلعب معنا؟</h2>
+    <p>مكان هادئ للاعبين الجدد والقدامى، مع قواعد واضحة وفريق يرد عليك.</p>
+  </div>
+  <div class="reasons">
+    <article class="reason"><h3>بناء وإبداع</h3><p>مساحات بناء مخصصة ومشاريع جماعية تشارك فيها مع الآخرين.</p></article>
+    <article class="reason"><h3>فعاليات أسبوعية</h3><p>مسابقات وتحديات وجوائز تعلن عنها في قناة الفعاليات على ديسكورد.</p></article>
+    <article class="reason"><h3>عالم آمن</h3><p>حماية من الغش والسرقة، وإدارة تتابع البلاغات بسرعة.</p></article>
+    <article class="reason"><h3>دعم مباشر</h3><p>إذا واجهتك مشكلة، افتح تذكرة في قناة الدعم وسيرد عليك فريق الإدارة.</p></article>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section class="block wrap" id="ranks">
+  <div class="block-head">
+    <h2>الرتب</h2>
+    <p>ادعم السيرفر واحصل على مزايا إضافية. الأسعار تجريبية، عدّلها من ملف الإعدادات.</p>
+  </div>
+  <div class="ranks">
+    <article class="rank">
+      <h3>VIP</h3>
+      <div class="price">$4.99</div>
+      <ul>
+        <li>لون مميز في الدردشة</li>
+        <li>أولوية في الطابور</li>
+        <li>أمر خاص بالرتبة</li>
+      </ul>
+      <a class="btn btn-line" data-cfg-href="store" target="_blank" rel="noopener">اشترِ الرتبة</a>
+    </article>
+    <article class="rank featured">
+      <h3>MVP</h3>
+      <div class="price">$9.99</div>
+      <ul>
+        <li>كل مزايا VIP</li>
+        <li>مساحة بناء إضافية</li>
+        <li>مشاركة مبكرة في التحديثات</li>
+      </ul>
+      <a class="btn btn-gold" data-cfg-href="store" target="_blank" rel="noopener">اشترِ الرتبة</a>
+    </article>
+    <article class="rank">
+      <h3>داعم</h3>
+      <div class="price">$2.99</div>
+      <ul>
+        <li>شكر خاص في ديسكورد</li>
+        <li>لقب داعم بجانب اسمك</li>
+      </ul>
+      <a class="btn btn-line" data-cfg-href="store" target="_blank" rel="noopener">ادعم السيرفر</a>
+    </article>
+  </div>
+  <p class="note">لا يتم جمع أي دفعات من هذه الصفحة. أكمل الشراء من المتجر الرسمي.</p>
+</section>
+
+<hr class="rule">
+
+<section class="block wrap" id="join">
+  <div class="block-head">
+    <h2>طريقة الانضمام</h2>
+    <p>ثلاث خطوات وتكون جاهزاً للعب.</p>
+  </div>
+  <ol class="steps">
+    <li><span class="n">1</span><div><h3>انسخ عنوان السيرفر</h3><p>استخدم زر النسخ في البطاقة أعلى الصفحة.</p></div></li>
+    <li><span class="n">2</span><div><h3>أضف السيرفر في ماين كرافت</h3><p>من قائمة السيرفرات اختر "إضافة سيرفر" والصق العنوان.</p></div></li>
+    <li><span class="n">3</span><div><h3>ادخل ديسكورد واقرأ القوانين</h3><p>القوانين في قناة القوانين، ثم قدّم نفسك في الدردشة.</p></div></li>
+  </ol>
+</section>
+
+<hr class="rule">
+
+<section class="block wrap" id="faq">
+  <div class="block-head">
+    <h2>الأسئلة الشائعة</h2>
+  </div>
+  <div class="faq">
+    <details>
+      <summary>هل الانضمام مجاني؟</summary>
+      <p>نعم. اللعب والانضمام إلى ديسكورد مجانيان، والرتب اختيارية.</p>
+    </details>
+    <details>
+      <summary>ما الإصدار المطلوب؟</summary>
+      <p>السيرفر يعمل على الإصدار المعروض أعلى الصفحة. استخدم نفس الإصدار في لعبتك.</p>
+    </details>
+    <details>
+      <summary>كيف أحصل على مساعدة؟</summary>
+      <p>افتح تذكرة في قناة الدعم على ديسكورد، وسيرد عليك فريق الإدارة.</p>
+    </details>
+    <details>
+      <summary>كيف أتقدم للإدارة؟</summary>
+      <p>راقب قناة التقديم في ديسكورد، وعند فتح باب التقديم ستجد التعليمات هناك.</p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© <span id="year"></span> <span data-cfg="name">اسم السيرفر</span>. جميع الحقوق محفوظة.</span>
+    <span>ماين كرافت علامة تجارية لشركة Mojang. هذا الموقع غير تابع لها.</span>
+    <a data-cfg-href="discord" target="_blank" rel="noopener">ديسكورد</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ====== إعدادات الموقع: عدّل القيم هنا فقط ====== */
+const CONFIG = {
+  name: "اسم السيرفر",
+  tagline: "سيرفر ماين كرافت للعب الجماعي، بناء المشاريع، والفعاليات الأسبوعية.",
+  version: "الإصدار 1.21",
+  ip: "Karpeinmc.aternos.me:53235",
+  discord: "https://discord.gg/your-invite",
+  store: "https://your-store.example.com"
+};
+/* ================================================= */
+
+(function () {
+  document.querySelectorAll('[data-cfg]').forEach((el) => {
+    const key = el.dataset.cfg;
+    if (CONFIG[key] !== undefined) el.textContent = CONFIG[key];
+  });
+  document.querySelectorAll('[data-cfg-href]').forEach((el) => {
+    el.href = CONFIG[el.dataset.cfgHref];
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const toast = document.getElementById('toast');
+  let timer;
+  function notify(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  document.getElementById('copy-ip').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(CONFIG.ip);
+      notify('تم نسخ العنوان');
+    } catch (err) {
+      notify('تعذر النسخ. انسخ العنوان يدوياً: ' + CONFIG.ip);
+    }
+  });
+
+  const menuBtn = document.getElementById('menu-btn');
+  const links = document.getElementById('links');
+  function setMenu(open) {
+    links.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  }
+  menuBtn.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+  links.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+})();
+</script>
+</body>
+</html>
